@@ -1,0 +1,23 @@
+{
+  "cacheTtlMs": 60000,
+  "dashboards": {
+    "default": {
+      "spreadsheetId": "15cVRYBqxjl9oLVRAreAmwqo-NH50TP9NKRjQL7Kmk_A",
+      "range": "'Reabastecimiento general'!A1:O300",
+      "mapping": {
+        "labelColumn": "SKU",
+        "valueColumn": "Necesidad Conquista",
+        "op": "sum",
+        "metrics": [
+          "Existencia bodega",
+          "Existencia Conquista",
+          "Existencia Ceiba",
+          "Existencia KRONI",
+          "Necesidad Conquista",
+          "Necesidad Ceiba",
+          "Necesidad KRONI"
+        ]
+      }
+    }
+  }
+}
