@@ -8,6 +8,9 @@ export default function DataTable({ columns, rows }: Props) {
   const colSKU = useMemo(() => findColumn(columns, ['SKU']), [columns])
   const colTier = useMemo(() => findColumn(columns, ['TIER', 'Tier']), [columns])
   const colExistBod = useMemo(() => findColumn(columns, ['Existencia bodega', 'Existencia Bodega']), [columns])
+  const colExistConq = useMemo(() => findColumn(columns, ['Existencia Conquista', 'Existencias Conquista', 'Conquista Existencia']), [columns])
+  const colExistCeiba = useMemo(() => findColumn(columns, ['Existencia Ceiba', 'Existencias Ceiba', 'Ceiba Existencia']), [columns])
+  const colExistKroni = useMemo(() => findColumn(columns, ['Existencia KRONI', 'Existencia Kroni', 'Existencias KRONI', 'Existencias Kroni', 'Kroni Existencia']), [columns])
   const colNecConq = useMemo(() => findColumn(columns, ['Necesidad Conquista']), [columns])
   const colNecCeiba = useMemo(() => findColumn(columns, ['Necesidad Ceiba']), [columns])
   const colNecKroni = useMemo(() => findColumn(columns, ['Necesidad KRONI', 'Necesidad Kroni']), [columns])
@@ -25,12 +28,34 @@ export default function DataTable({ columns, rows }: Props) {
   const [hideKroniZero, setHideKroniZero] = useState(false)
   const [visible, setVisible] = useState<Record<string, boolean>>({
     sku: true,
-    existBod: true,
+    existBod: Boolean(colExistBod),
+    existConq: Boolean(colExistConq),
+    existCeiba: Boolean(colExistCeiba),
+    existKroni: Boolean(colExistKroni),
     necConq: true,
     necCeiba: Boolean(colNecCeiba),
     necKroni: true,
     necBod: Boolean(colNecBod),
   })
+
+  // Persistir visibilidad en localStorage
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('pf.table.visibility')
+      if (saved) {
+        const parsed = JSON.parse(saved)
+        if (parsed && typeof parsed === 'object') {
+          // SKU siempre visible
+          if ('sku' in parsed) delete parsed.sku
+          setVisible((prev) => ({ ...prev, ...parsed }))
+        }
+      }
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  useEffect(() => {
+    try { localStorage.setItem('pf.table.visibility', JSON.stringify(visible)) } catch {}
+  }, [visible])
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
@@ -73,13 +98,19 @@ export default function DataTable({ columns, rows }: Props) {
     })
   }, [rows, filterSKU, filterTiers, hideZero, hideKroniZero, colSKU, colTier, colNecConq, colNecCeiba, colNecKroni, colNecBod])
 
+  // Orden de columnas solicitado: SKU (siempre visible) →
+  // Existencia bodega, Existencia KRONI, Necesidad KRONI, Existencia Ceiba,
+  // Necesidad Ceiba, Existencia Conquista, Necesidad Conquista, (y luego Necesidad Bodega)
   const cols: { key: string; label: string; colName: string | null; fmt?: (v: any) => string }[] = [
     { key: 'sku', label: 'SKU', colName: colSKU },
     { key: 'existBod', label: 'Existencia bodega', colName: colExistBod, fmt: (v) => (Number.isFinite(parseNumberLoose(v)) ? parseNumberLoose(v).toLocaleString() : String(v || '')) },
+    { key: 'existKroni', label: 'Existencia KRONI', colName: colExistKroni, fmt: (v) => (Number.isFinite(parseNumberLoose(v)) ? parseNumberLoose(v).toLocaleString() : String(v || '')) },
+    { key: 'necKroni', label: 'Necesidad KRONI', colName: colNecKroni, fmt: (v) => (Number.isFinite(parseNumberLoose(v)) ? parseNumberLoose(v).toLocaleString() : String(v || '')) },
+    { key: 'existCeiba', label: 'Existencia Ceiba', colName: colExistCeiba, fmt: (v) => (Number.isFinite(parseNumberLoose(v)) ? parseNumberLoose(v).toLocaleString() : String(v || '')) },
+    { key: 'necCeiba', label: 'Necesidad Ceiba', colName: colNecCeiba, fmt: (v) => (Number.isFinite(parseNumberLoose(v)) ? parseNumberLoose(v).toLocaleString() : String(v || '')) },
+    { key: 'existConq', label: 'Existencia Conquista', colName: colExistConq, fmt: (v) => (Number.isFinite(parseNumberLoose(v)) ? parseNumberLoose(v).toLocaleString() : String(v || '')) },
     { key: 'necConq', label: 'Necesidad Conquista', colName: colNecConq, fmt: (v) => (Number.isFinite(parseNumberLoose(v)) ? parseNumberLoose(v).toLocaleString() : String(v || '')) },
     { key: 'necBod', label: 'Necesidad Bodega', colName: colNecBod, fmt: (v) => (Number.isFinite(parseNumberLoose(v)) ? parseNumberLoose(v).toLocaleString() : String(v || '')) },
-    { key: 'necCeiba', label: 'Necesidad Ceiba', colName: colNecCeiba, fmt: (v) => (Number.isFinite(parseNumberLoose(v)) ? parseNumberLoose(v).toLocaleString() : String(v || '')) },
-    { key: 'necKroni', label: 'Necesidad KRONI', colName: colNecKroni, fmt: (v) => (Number.isFinite(parseNumberLoose(v)) ? parseNumberLoose(v).toLocaleString() : String(v || '')) },
   ]
 
   const renderCell = (row: Record<string, any>, c: (typeof cols)[number]) => {
@@ -119,13 +150,35 @@ export default function DataTable({ columns, rows }: Props) {
             <input type="checkbox" checked={hideKroniZero} onChange={(e)=> setHideKroniZero(e.target.checked)} /> KRONI = 0
           </label>
         )}
+
+        {/* Toggles de visibilidad por columna (SKU siempre visible y sin toggle) */}
+        <div className="flex items-center gap-2 text-xs">
+          <span className="text-gray-500">Columnas:</span>
+          {[
+            'existBod',
+            'existKroni',
+            'necKroni',
+            'existCeiba',
+            'necCeiba',
+            'existConq',
+            'necConq',
+          ].map((key) => {
+            const c = cols.find((x) => x.key === key)
+            if (!c || !c.colName) return null
+            return (
+              <label key={c.key} className="border rounded px-2 py-1 text-xs cursor-pointer select-none">
+                <input className="mr-1" type="checkbox" checked={visible[c.key] !== false} onChange={()=> setVisible(v => ({ ...v, [c.key]: !(v[c.key] !== false) }))} />{c.label}
+              </label>
+            )
+          })}
+        </div>
       </div>
 
       <div className="rounded-md border bg-white overflow-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-gray-500">
-              {cols.filter(c=> visible[c.key] !== false).map(c => (
+              {cols.filter(c=> c.key === 'sku' || visible[c.key] !== false).map(c => (
                 <th key={c.key} className="py-1 px-2 whitespace-nowrap">{c.label}</th>
               ))}
             </tr>
@@ -133,7 +186,7 @@ export default function DataTable({ columns, rows }: Props) {
           <tbody>
             {filtered.map((r, i) => (
               <tr key={i} className={i % 2 === 0 ? 'bg-gray-50' : ''}>
-                {cols.filter(c=> visible[c.key] !== false).map(c => (
+                {cols.filter(c=> c.key === 'sku' || visible[c.key] !== false).map(c => (
                   <td key={c.key} className="py-1 px-2 whitespace-nowrap tabular-nums">{renderCell(r, c)}</td>
                 ))}
               </tr>

@@ -1,0 +1,10 @@
+{
+  "cacheTtlMs": 60000,
+  "dashboards": {
+    "default": {
+      "spreadsheetId": "TU_SHEET_ID",
+      "range": "Sheet1!A1:Z1000",
+      "mapping": null
+    }
+  }
+}

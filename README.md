@@ -8,14 +8,19 @@ Estructura
 - Backend (Express + Google Sheets): `backend/`.
 
 Configuración
-1) Copia `.env.example` a `.env` si quieres definir `VITE_API_BASE` o `VITE_DEFAULT_DASHBOARD` (en dev no es necesario).
+1) Frontend:
+   - Copia `.env.example` a `.env` y, si tu backend no corre en `:5004`, define `VITE_API_BASE` (p. ej. `http://127.0.0.1:5000`).
+   - Opcional: `VITE_DEFAULT_DASHBOARD=default`.
 2) Backend:
-   - Coloca `backend/config.json` con tu dashboard por nombre (default incluido).
+   - Copia `backend/.env.example` a `backend/.env` y define `PORT` (p. ej. `5000`).
    - Coloca `backend/keys.json` (Service Account) y comparte la hoja con el `client_email`.
+   - Opcional: usa `backend/config.json` para declarar `spreadsheetId` y `range` por dashboard, o usa variables de entorno `GOOGLE_SHEET_ID`/`GOOGLE_SHEET_RANGE`.
 
 Desarrollo
 - `npm install`
-- `npm run dev` (levanta backend en :5004 y frontend en :8084)
+- `npm run dev` (levanta backend con `backend/.env` y frontend en :8084)
+  - Backend salud: `http://localhost:PORT/health` (ej. `http://localhost:5000/health`).
+  - Via frontend: `http://localhost:8084/api/status`.
 
 Producción
 - `npm run build` genera `dist/`

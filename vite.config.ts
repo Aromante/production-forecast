@@ -1,17 +1,19 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 
+const proxyTarget = process.env.VITE_PROXY_TARGET || "http://127.0.0.1:5004";
+
 export default defineConfig({
   server: {
     host: "::",
     port: 8084,
     proxy: {
       "/api": {
-        target: "http://127.0.0.1:5004",
+        target: proxyTarget,
         changeOrigin: true,
-        secure: false
-      }
-    }
+        secure: false,
+      },
+    },
   },
   plugins: [react()],
 });
